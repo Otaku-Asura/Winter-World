@@ -36,6 +36,16 @@ controls.addEventListener('start', () => {
     controls.autoRotate = false;
 });
 
+function updateMobileFraming() {
+    const isMobile = window.innerWidth <= 768;
+    // Lowering the target pushes the couple & tree HIGHER on screen above the bottom card
+    controls.target.set(0, isMobile ? -0.9 : 0.8, 0);
+    controls.minDistance = isMobile ? 7.5 : 5.8;
+    controls.maxDistance = isMobile ? 20 : 17;
+    controls.update();
+}
+updateMobileFraming();
+
 // =============================================
 // GLOW & SNOW TEXTURES
 // =============================================
@@ -230,7 +240,6 @@ for (let j = 0; j < 3; j++) {
 
 // =============================================
 // SCULPTED VIDEO-STYLE PINE TREE BUILDER
-// (Individual drooping curved boughs radiating from trunk)
 // =============================================
 
 function buildSculptedTree(targetGroup, {
@@ -240,7 +249,6 @@ function buildSculptedTree(targetGroup, {
     branchesPerTier = 9,
     snowDust = true
 } = {}) {
-    // Trunk
     const trunk = new THREE.Mesh(
         new THREE.CylinderGeometry(0.11, 0.24, height * 0.92, 14),
         trunkMat
@@ -261,7 +269,6 @@ function buildSculptedTree(targetGroup, {
             boughGroup.position.set(0, y, 0);
             boughGroup.rotation.y = angle;
 
-            // Curved drooping tapered bough
             const curve = new THREE.CatmullRomCurve3([
                 new THREE.Vector3(0, 0, 0),
                 new THREE.Vector3(boughLen * 0.48, -0.06, 0),
@@ -273,7 +280,6 @@ function buildSculptedTree(targetGroup, {
             bough.scale.set(1, 0.75, 1.35);
             boughGroup.add(bough);
 
-            // Soft snow dusting along top of bough
             if (snowDust && t < tiers - 1) {
                 const cap = new THREE.Mesh(
                     new THREE.SphereGeometry(0.14 * (1 - p * 0.45), 10, 8),
@@ -289,7 +295,6 @@ function buildSculptedTree(targetGroup, {
     }
 }
 
-// Surrounding forest using the same sculpted bough style
 for (let i = 0; i < 20; i++) {
     const angle = (i / 20) * Math.PI * 2;
     const radius = 9.0 + Math.random() * 6.0;
@@ -313,7 +318,6 @@ buildSculptedTree(treeGroup, {
     snowDust: true
 });
 
-// Delicate champagne-gold light ribbon spiraling around the tree
 const ribbonPts = [];
 for (let i = 0; i <= 520; i++) {
     const t = i / 520;
@@ -326,7 +330,6 @@ treeGroup.add(new THREE.Mesh(
     champagneMat
 ));
 
-// Clickable velvet-rose & champagne baubles
 const ornaments = [];
 for (let i = 0; i < 20; i++) {
     const t = i / 20;
@@ -345,7 +348,6 @@ for (let i = 0; i < 20; i++) {
     ornaments.push(og);
 }
 
-// Tall faceted champagne-diamond star topper (like the video)
 const star = new THREE.Mesh(
     new THREE.OctahedronGeometry(0.32, 0),
     new THREE.MeshStandardMaterial({
@@ -367,7 +369,6 @@ starHalo.position.copy(star.position);
 starHalo.scale.set(3.2, 3.6, 1);
 treeGroup.add(starHalo);
 
-// Soft fairy lights
 const fairyLights = [];
 for (let i = 0; i < 72; i++) {
     const t = i / 72;
@@ -389,19 +390,16 @@ for (let i = 0; i < 72; i++) {
 function createPerson({ coatColor, hairColor, scarfColor, isGirl = false }) {
     const p = new THREE.Group();
 
-    // Boots
     const bootMat = new THREE.MeshStandardMaterial({ color: 0x261d1c, roughness: 0.8 });
     [-0.11, 0.11].forEach(x => {
         makeMesh(new THREE.CapsuleGeometry(0.06, 0.28, 6, 10), bootMat, p, x, 0.2, 0);
     });
 
-    // Winter coat / torso
     const coatGeo = isGirl
         ? new THREE.ConeGeometry(0.29, 0.72, 16)
         : new THREE.CylinderGeometry(0.18, 0.23, 0.68, 16);
-    const coat = makeMesh(coatGeo, new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.78 }), p, 0, 0.66, 0);
+    makeMesh(coatGeo, new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.78 }), p, 0, 0.66, 0);
 
-    // Scarf
     const scarf = makeMesh(
         new THREE.TorusGeometry(0.15, 0.045, 8, 18),
         new THREE.MeshStandardMaterial({ color: scarfColor, roughness: 0.85 }),
@@ -409,19 +407,15 @@ function createPerson({ coatColor, hairColor, scarfColor, isGirl = false }) {
     );
     scarf.rotation.x = Math.PI / 2;
 
-    // Head
     const skinMat = new THREE.MeshStandardMaterial({ color: 0xf4d2bc, roughness: 0.65 });
     makeMesh(new THREE.SphereGeometry(0.165, 20, 20), skinMat, p, 0, 1.21, 0);
 
-    // Hair
     const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.75 });
-    const hair = makeMesh(new THREE.SphereGeometry(0.178, 18, 18, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat, p, 0, 1.23, -0.02);
+    makeMesh(new THREE.SphereGeometry(0.178, 18, 18, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat, p, 0, 1.23, -0.02);
     if (isGirl) {
-        // Longer flowing back hair
         makeMesh(new THREE.CylinderGeometry(0.15, 0.2, 0.36, 14), hairMat, p, 0, 1.08, -0.08);
     }
 
-    // Arms (pivots for stage poses)
     const leftArm = new THREE.Group();
     leftArm.position.set(-0.23, 0.92, 0);
     makeMesh(new THREE.CapsuleGeometry(0.048, 0.36, 6, 8), new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.78 }), leftArm, 0, -0.18, 0);
@@ -767,6 +761,11 @@ function changeStage(index) {
         auroraMaterials.forEach((m, i) => m.color.setHex(data.auroraColors[i % data.auroraColors.length]));
 
         camera.position.set(...data.camera);
+        if (window.innerWidth <= 768) {
+            camera.position.z *= 1.28;
+            camera.position.y += 0.6;
+        }
+        updateMobileFraming();
         controls.autoRotate = true;
         controls.update();
 
@@ -857,6 +856,7 @@ window.addEventListener('resize', () => {
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    updateMobileFraming();
 });
 
 try {
